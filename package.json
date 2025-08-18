@@ -12,6 +12,7 @@
   "dependencies": {
     "@polygon.io/client-js": "^8.2.0",
     "dotenv": "^17.2.1",
+    "html-react-parser": "^5.2.6",
     "openai": "^5.12.2",
     "polygon.io": "^2.1.2",
     "react": "^19.1.1",

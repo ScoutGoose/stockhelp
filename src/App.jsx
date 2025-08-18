@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { dates } from "./dates.js";
 import { OpenAI } from "openai/client.js";
+import parse from "html-react-parser";
 function App() {
   const [input, setInput] = useState("");
   const [stocks, setStocks] = useState([]);
+  const [report, setReport] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
     setInput(event.target.value);
@@ -18,6 +21,7 @@ function App() {
   }
 
   async function fetchStockData() {
+    setLoading(true);
     const apiKey = import.meta.env.VITE_POLYGON_API_KEY;
     const stockData = await Promise.all(
       stocks.map(async (stock) => {
@@ -37,7 +41,7 @@ function App() {
       {
         role: "developer",
         content:
-          "You will be given share price data for the past 3 days for multiple stocks. Analyze the data to identify trends for each stock. Based on your analysis, provide a short (around 150 words) and simple-to-understand report advising whether to buy, hold, or sell each stock. Include a brief reason for each recommendation, focusing on clear patterns (e.g., upward trend, downward trend, stability). Avoid technical jargon - keep it beginner-friendly.",
+          "You will be given share price data for the past 3 days for multiple stocks. Analyze the data to identify trends for each stock. Based on your analysis, provide a short (around 150 words) and simple-to-understand report advising whether to buy, hold, or sell each stock. Include a brief reason for each recommendation, focusing on clear patterns (e.g., upward trend, downward trend, stability). Avoid technical jargon - keep it beginner-friendly. Return the report as html elements inside a div container. Place stock name and reccomendations inside h3 tags and the rest of the information inside p tags. Do not add any html, !DOCKTYPE or meta tags",
       },
       {
         role: "user",
@@ -52,7 +56,8 @@ function App() {
       model: "gpt-4o-mini",
       input: input,
     });
-    console.log(response.output_text);
+    setReport(response.output_text);
+    setLoading(false);
   }
   return (
     <main>
@@ -66,6 +71,7 @@ function App() {
         name="stock-name"
         value={input}
         onChange={handleChange}
+        placeholder="TSLA"
       />
       <button className="add-btn" onClick={handleAdd}>
         Add
@@ -88,7 +94,21 @@ function App() {
       >
         Generate Report
       </button>
-      <p className="report"></p>
+      {loading ? <h2 className="loading">Loading</h2> : null}
+      {report ? (
+        <>
+          <div className="report">{parse(report)}</div>
+          <button
+            className="clear-btn"
+            onClick={() => {
+              setStocks([]);
+              setReport("");
+            }}
+          >
+            Clear
+          </button>
+        </>
+      ) : null}
     </main>
   );
 }
